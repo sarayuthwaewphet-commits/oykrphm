@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact - Memory Map</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Prompt",sans-serif;
+}
+
+body{
+  overflow:hidden;
+  color:white;
+  background:linear-gradient(135deg,#0f0f1a,#240046,#3c096c);
+}
+
+/* ===== HEADER ===== */
+header{
+  position:fixed;
+  width:100%;
+  top:0;
+  z-index:1000;
+  background:rgba(0,0,0,0.3);
+  backdrop-filter:blur(10px);
+}
+
+.nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 8%;
+}
+
+.logo{
+  font-size:20px;
+  font-weight:bold;
+}
+
+.nav-right{
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.nav-right a{
+  color:white;
+  text-decoration:none;
+  transition:0.3s;
+}
+
+.nav-right a:hover{
+  color:#ff9f43;
+}
+
+.nav-right a.active{
+  color:#ff9f43;
+  font-weight:bold;
+}
+
+#logoutBtn{
+  padding:6px 15px;
+  border:none;
+  border-radius:20px;
+  background:#ff4d4d;
+  color:white;
+  cursor:pointer;
+}
+
+/* ===== HERO SECTION ===== */
+.hero{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  position:relative;
+}
+
+.hero-content{
+  position:relative;
+  z-index:10;
+  animation:fadeUp 1.5s ease;
+}
+
+.hero h1{
+  font-size:3rem;
+}
+
+.hero p{
+  margin-top:20px;
+  opacity:0.9;
+  line-height:1.8;
+}
+
+canvas{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+}
+
+@keyframes fadeUp{
+  from{opacity:0; transform:translateY(40px);}
+  to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">Memory Map</div>
+
+    <div class="nav-right">
+      <span id="username"></span>
+      <a href="home.html">Home</a>
+      <a href="note.html">โน้ต</a>
+      <a href="service.html">Service</a>
+      <a href="contact.html" class="active">Contact</a>
+      <a href="map.html">แผนที่รวม</a>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <canvas id="stars"></canvas>
+
+  <div class="hero-content">
+    <h1>ติดต่อเรา</h1>
+    <p>
+      📧 sarayuthwaewphet@gmail.com <br>
+      📞 0840271201 <br><br>
+      เรายินดีรับฟังทุกความคิดเห็นจากคุณ ❤️
+    </p>
+  </div>
+</section>
+
+<script>
+// ===== Login Check =====
+const user = localStorage.getItem("loggedInUser");
+if(!user){
+  window.location.href="login.html";
+}
+document.getElementById("username").innerText="👋 "+user;
+
+// ===== Logout =====
+document.getElementById("logoutBtn").onclick=function(){
+  localStorage.removeItem("loggedInUser");
+  window.location.href="login.html";
+}
+
+// ===== STAR BACKGROUND =====
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let stars=[];
+for(let i=0;i<150;i++){
+  stars.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    radius:Math.random()*1.5,
+    speed:Math.random()*0.5
+  });
+}
+
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="white";
+  stars.forEach(star=>{
+    ctx.beginPath();
+    ctx.arc(star.x,star.y,star.radius,0,Math.PI*2);
+    ctx.fill();
+    star.y+=star.speed;
+    if(star.y>canvas.height) star.y=0;
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+window.addEventListener("resize",()=>{
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+});
+</script>
+
+</body>
+</html>

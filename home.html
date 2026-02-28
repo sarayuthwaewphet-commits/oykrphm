@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Map</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Prompt",sans-serif;
+}
+
+body{
+  overflow:hidden;
+  color:white;
+}
+
+/* ===== NAV ===== */
+header{
+  position:fixed;
+  width:100%;
+  top:0;
+  z-index:1000;
+  background:rgba(0,0,0,0.3);
+  backdrop-filter:blur(10px);
+}
+
+.nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 8%;
+}
+
+.nav a{
+  color:white;
+  text-decoration:none;
+  margin:0 15px;
+  transition:0.3s;
+}
+
+.nav a:hover{
+  color:#ff9f43;
+}
+
+.nav button{
+  padding:6px 15px;
+  border:none;
+  border-radius:20px;
+  background:#ff4d4d;
+  color:white;
+  cursor:pointer;
+}
+
+/* ===== HERO ===== */
+.hero{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  position:relative;
+  background:linear-gradient(135deg,#0f0f1a,#240046,#3c096c);
+}
+
+.hero-content{
+  position:relative;
+  z-index:10;
+  animation:fadeUp 1.5s ease;
+}
+
+.hero h1{
+  font-size:3rem;
+}
+
+.hero p{
+  margin-top:10px;
+  opacity:0.8;
+}
+
+.btn{
+  margin-top:25px;
+  display:inline-block;
+  padding:12px 30px;
+  border-radius:30px;
+  background:#ff9f43;
+  color:black;
+  text-decoration:none;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+.btn:hover{
+  background:white;
+}
+
+/* ===== STAR CANVAS ===== */
+#stars{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+}
+
+/* ===== ANIMATION ===== */
+@keyframes fadeUp{
+  from{opacity:0; transform:translateY(40px);}
+  to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div>Memory Map</div>
+    <div>
+      <span id="username"></span>
+      <a href="map.html">แผนที่รวม</a>
+      <a href="about.html">โน้ต</a>
+       <a href="service.html">Service</a>
+      <button id="logout">Logout</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <canvas id="stars"></canvas>
+
+  <div class="hero-content">
+    <h1>ยินดีต้อนรับสู่<br>แผนที่แห่งความทรงจำ</h1>
+    <p>สร้างเรื่องราวของคุณผ่านแผนที่แห่งความทรงจำ</p>
+    <a href="about.html" class="btn">เริ่มต้นใช้งาน</a>
+  </div>
+</section>
+
+<audio id="bgmusic" autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5f8b0c4a21.mp3?filename=dreamy-ambient-110624.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ===== Login Check =====
+if(!localStorage.getItem("loggedInUser")){
+  window.location.href="login.html";
+}
+
+document.getElementById("username").innerText =
+"👋 " + localStorage.getItem("loggedInUser");
+
+// ===== Logout =====
+document.getElementById("logout").onclick=function(){
+  localStorage.removeItem("loggedInUser");
+  window.location.href="login.html";
+}
+
+// ===== STAR BACKGROUND =====
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let stars=[];
+for(let i=0;i<150;i++){
+  stars.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    radius:Math.random()*1.5,
+    speed:Math.random()*0.5
+  });
+}
+
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="white";
+  stars.forEach(star=>{
+    ctx.beginPath();
+    ctx.arc(star.x,star.y,star.radius,0,Math.PI*2);
+    ctx.fill();
+    star.y+=star.speed;
+    if(star.y>canvas.height) star.y=0;
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// ===== Parallax Mouse =====
+document.addEventListener("mousemove",(e)=>{
+  let x=(e.clientX/window.innerWidth-0.5)*20;
+  let y=(e.clientY/window.innerHeight-0.5)*20;
+  document.querySelector(".hero-content")
+    .style.transform=`translate(${x}px,${y}px)`;
+});
+</script>
+
+</body>
+</html>
